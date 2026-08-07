@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DBM-CHED JC No. 3 S. 2026 Portal Simulator (SFPRS)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid #0284c7;
+            color: #0284c7;
+            font-weight: 600;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-sky-600 rounded-lg">
+                    <i data-lucide="award" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">SFPRS Portal Simulator</h1>
+                    <p class="text-xs text-slate-400">DBM-CHED Joint Circular No. 3 (2023–2026 Evaluation Cycle)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3 no-print">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Cycle 2 Active
+                </span>
+                <button onclick="window.print()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md transition flex items-center gap-1.5 border border-slate-700">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Export / Print OSS
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Faculty Profile Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <div class="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-sky-100 text-sky-800 rounded-full flex items-center justify-center font-bold text-xl border border-sky-200">
+                        MS
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xl font-bold text-slate-900" id="prof-name">Dr. Maria Santos</h2>
+                            <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded font-medium border border-slate-200">ID: SUC-2026-8841</span>
+                        </div>
+                        <p class="text-sm text-slate-500">Department of Computer Science & Information Technology</p>
+                        <p class="text-xs text-slate-400">Region II State University • Evaluation Window: Aug 1, 2023 – Jul 31, 2026</p>
+                    </div>
+                </div>
+
+                <!-- Current vs Projected Rank Summary -->
+                <div class="flex flex-wrap items-center gap-4 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 min-w-[140px]">
+                        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider block">Current Rank</span>
+                        <span class="text-sm font-semibold text-slate-700" id="current-rank-display">Assistant Professor III</span>
+                        <span class="text-xs text-slate-500 block">Salary Grade 17</span>
+                    </div>
+
+                    <div class="flex items-center justify-center text-slate-400">
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </div>
+
+                    <div class="bg-sky-50 p-3 rounded-lg border border-sky-200 min-w-[160px]">
+                        <span class="text-xs font-semibold text-sky-600 uppercase tracking-wider block">Projected Rank</span>
+                        <span class="text-base font-bold text-sky-900" id="projected-rank">Associate Professor III</span>
+                        <span class="text-xs font-medium text-sky-700 block" id="projected-sg">Salary Grade 21</span>
+                    </div>
+
+                    <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 text-center min-w-[110px]">
+                        <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider block">Total Points</span>
+                        <span class="text-2xl font-black text-emerald-700" id="total-points-display">83.00</span>
+                        <span class="text-[10px] text-emerald-600 block">Out of 100 max</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex border-b border-slate-200 mb-6 bg-white rounded-t-lg px-2 no-print overflow-x-auto">
+            <button onclick="switchTab('calculator')" id="tab-calculator" class="tab-btn active px-4 py-3 text-sm text-slate-600 flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="calculator" class="w-4 h-4"></i> Interactive KRA Calculator
+            </button>
+            <button onclick="switchTab('iss')" id="tab-iss" class="tab-btn px-4 py-3 text-sm text-slate-600 flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Individual Summary Sheet (ISS)
+            </button>
+            <button onclick="switchTab('tracker')" id="tab-tracker" class="tab-btn px-4 py-3 text-sm text-slate-600 flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Institutional Review Tracker
+            </button>
+            <button onclick="switchTab('matrix')" id="tab-matrix" class="tab-btn px-4 py-3 text-sm text-slate-600 flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="table" class="w-4 h-4"></i> Rank Threshold Matrix
+            </button>
+        </div>
+
+        <!-- TAB CONTENT 1: CALCULATOR -->
+        <div id="content-calculator" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Sliders Column (2 cols) -->
+                <div class="lg:col-span-2 space-y-4">
+
+                    <!-- KRA 1 -->
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-sky-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 text-xs font-bold bg-sky-100 text-sky-800 rounded">KRA 1</span>
+                                    <h3 class="font-bold text-slate-900">Instruction & Teaching Effectiveness</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Teaching evaluations (SET/SEF), Curriculum development, Mentorship & Advising.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-lg font-bold text-sky-600" id="kra1-val">35.0</span>
+                                <span class="text-xs text-slate-400">/ 40.0 pts max</span>
+                            </div>
+                        </div>
+                        <input type="range" min="0" max="40" step="0.5" value="35" id="kra1-input" oninput="updateScores()" 
+                               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sky-600">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0 pts</span>
+                            <span>Cap: 40 pts</span>
+                        </div>
+                    </div>
+
+                    <!-- KRA 2 -->
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-sky-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 text-xs font-bold bg-indigo-100 text-indigo-800 rounded">KRA 2</span>
+                                    <h3 class="font-bold text-slate-900">Research, Innovation & Creative Work</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Indexed journal publications, patents, technology commercialization, creative projects.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-lg font-bold text-indigo-600" id="kra2-val">25.0</span>
+                                <span class="text-xs text-slate-400">/ 30.0 pts max</span>
+                            </div>
+                        </div>
+                        <input type="range" min="0" max="30" step="0.5" value="25" id="kra2-input" oninput="updateScores()" 
+                               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0 pts</span>
+                            <span>Cap: 30 pts</span>
+                        </div>
+                    </div>
+
+                    <!-- KRA 3 -->
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-sky-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded">KRA 3</span>
+                                    <h3 class="font-bold text-slate-900">Extension Services & Linkages</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Community training outreach, institutional partnerships, advisory services.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-lg font-bold text-amber-600" id="kra3-val">15.0</span>
+                                <span class="text-xs text-slate-400">/ 20.0 pts max</span>
+                            </div>
+                        </div>
+                        <input type="range" min="0" max="20" step="0.5" value="15" id="kra3-input" oninput="updateScores()" 
+                               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0 pts</span>
+                            <span>Cap: 20 pts</span>
+                        </div>
+                    </div>
+
+                    <!-- KRA 4 -->
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-sky-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded">KRA 4</span>
+                                    <h3 class="font-bold text-slate-900">Professional Development & Qualifications</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Advanced degrees earned, conference papers, professional organization leadership.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-lg font-bold text-emerald-600" id="kra4-val">8.0</span>
+                                <span class="text-xs text-slate-400">/ 10.0 pts max</span>
+                            </div>
+                        </div>
+                        <input type="range" min="0" max="10" step="0.5" value="8" id="kra4-input" oninput="updateScores()" 
+                               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0 pts</span>
+                            <span>Cap: 10 pts</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Side Summary Box -->
+                <div class="space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wider mb-4 border-b pb-2 border-slate-100 flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-sky-600"></i> Score Breakdown
+                        </h3>
+
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600">KRA 1 (Instruction)</span>
+                                    <span class="font-semibold text-slate-900" id="breakdown-k1">35.0 / 40</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div id="bar-k1" class="bg-sky-600 h-full transition-all duration-300" style="width: 87.5%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600">KRA 2 (Research)</span>
+                                    <span class="font-semibold text-slate-900" id="breakdown-k2">25.0 / 30</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div id="bar-k2" class="bg-indigo-600 h-full transition-all duration-300" style="width: 83.3%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600">KRA 3 (Extension)</span>
+                                    <span class="font-semibold text-slate-900" id="breakdown-k3">15.0 / 20</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div id="bar-k3" class="bg-amber-600 h-full transition-all duration-300" style="width: 75%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600">KRA 4 (Prof Dev)</span>
+                                    <span class="font-semibold text-slate-900" id="breakdown-k4">8.0 / 10</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div id="bar-k4" class="bg-emerald-600 h-full transition-all duration-300" style="width: 80%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 bg-slate-50 -mx-5 -mb-5 p-4 rounded-b-xl">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-bold text-slate-800">Grand Total Score</span>
+                                <span class="text-xl font-black text-sky-700" id="calc-total-display">83.00 pts</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">Qualifies for Reclassification under DBM-CHED JC No. 3 2026 rules.</p>
+                        </div>
+                    </div>
+
+                    <!-- Minimum Requirement Notice -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-800 text-xs leading-relaxed flex items-start gap-3">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <strong class="font-semibold block text-amber-900">Professor Rank Threshold Notice:</strong>
+                            Reclassification to Full Professor ranks (SG 24+) requires a minimum of 88.00 total points and at least 2 Scopus/WoS indexed articles within the cycle window.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 2: ISS FORM -->
+        <div id="content-iss" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Individual Summary Sheet (ISS)</h3>
+                        <p class="text-xs text-slate-500">Means of Verification (MOV) Document Vault for 2023–2026 Cycle</p>
+                    </div>
+                    <button onclick="addEntry()" class="px-3 py-1.5 text-xs bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-medium transition flex items-center gap-1.5 no-print">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Activity / MOV
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold uppercase tracking-wider">
+                                <th class="p-3">KRA & Category</th>
+                                <th class="p-3">Activity / Output Description</th>
+                                <th class="p-3">Period Covered</th>
+                                <th class="p-3 text-center">Claimed Points</th>
+                                <th class="p-3">MOV Attached</th>
+                                <th class="p-3 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="iss-table-body" class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="p-3 font-medium text-sky-700">KRA 1.1 - SET/SEF</td>
+                                <td class="p-3 font-semibold text-slate-800">Average SET Rating AY 2024–2025 (4.85 / 5.0)</td>
+                                <td class="p-3 text-slate-500">AY 2024–2025</td>
+                                <td class="p-3 text-center font-bold text-slate-900">35.00</td>
+                                <td class="p-3"><span class="text-sky-600 underline cursor-pointer">SET_Summary_2025.pdf</span></td>
+                                <td class="p-3 text-center"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">VERIFIED</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium text-indigo-700">KRA 2.1 - Research</td>
+                                <td class="p-3 font-semibold text-slate-800">Scopus Paper: "AI-Driven Yield Prediction in Tropical Agriculture"</td>
+                                <td class="p-3 text-slate-500">Nov 2024</td>
+                                <td class="p-3 text-center font-bold text-slate-900">25.00</td>
+                                <td class="p-3"><span class="text-sky-600 underline cursor-pointer">Scopus_Acceptance_2024.pdf</span></td>
+                                <td class="p-3 text-center"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">VERIFIED</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium text-amber-700">KRA 3.2 - Outreach</td>
+                                <td class="p-3 font-semibold text-slate-800">Lead Trainer: Regional Smart Agriculture Workshop for Farmers</td>
+                                <td class="p-3 text-slate-500">Mar 2025</td>
+                                <td class="p-3 text-center font-bold text-slate-900">15.00</td>
+                                <td class="p-3"><span class="text-sky-600 underline cursor-pointer">Outreach_Cert_2025.pdf</span></td>
+                                <td class="p-3 text-center"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full">UNDER REVIEW</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-medium text-emerald-700">KRA 4.1 - Qualifications</td>
+                                <td class="p-3 font-semibold text-slate-800">Completion of Post-Doctoral Fellowship in Data Science</td>
+                                <td class="p-3 text-slate-500">Jan 2026</td>
+                                <td class="p-3 text-center font-bold text-slate-900">8.00</td>
+                                <td class="p-3"><span class="text-sky-600 underline cursor-pointer">PostDoc_Diploma_2026.pdf</span></td>
+                                <td class="p-3 text-center"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">VERIFIED</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 3: TRACKER -->
+        <div id="content-tracker" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Institutional Review Workflow Tracker</h3>
+                <p class="text-xs text-slate-500 mb-8">Current Application Stage: <span class="font-bold text-sky-600">Stage 3 - CHED Regional Evaluation</span></p>
+
+                <!-- Step Progress Bar -->
+                <div class="relative flex items-center justify-between w-full max-w-4xl mx-auto px-4 mb-12">
+                    <div class="absolute top-1/2 left-0 right-0 h-1 bg-slate-200 -translate-y-1/2 z-0"></div>
+                    <div class="absolute top-1/2 left-0 w-2/3 h-1 bg-sky-600 -translate-y-1/2 z-0"></div>
+
+                    <!-- Step 1 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 mt-2">1. Faculty Submission</span>
+                        <span class="text-[10px] text-slate-400">Completed Aug 2026</span>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800 mt-2">2. SUC ICE Review</span>
+                        <span class="text-[10px] text-slate-400">Validated</span>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 bg-sky-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow ring-4 ring-sky-100">
+                            3
+                        </div>
+                        <span class="text-xs font-bold text-sky-700 mt-2">3. CHED Regional Center</span>
+                        <span class="text-[10px] text-sky-600 font-semibold">In Progress</span>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div class="w-10 h-10 bg-slate-200 text-slate-500 rounded-full flex items-center justify-center font-bold text-sm">
+                            4
+                        </div>
+                        <span class="text-xs font-semibold text-slate-400 mt-2">4. Board Approval</span>
+                        <span class="text-[10px] text-slate-400">Pending</span>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <h4 class="font-bold text-slate-800 text-xs uppercase mb-2">SUC Committee Remarks</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed italic">
+                            "All submitted MOVs for KRA 1, KRA 2, and KRA 4 have been verified against original certificates. KRA 3 community outreach documentation approved under SUC Res. No. 2025-44."
+                        </p>
+                    </div>
+                    <div class="bg-sky-50 p-4 rounded-lg border border-sky-200">
+                        <h4 class="font-bold text-sky-900 text-xs uppercase mb-2">CHED Regional Center Status</h4>
+                        <p class="text-xs text-sky-800 leading-relaxed">
+                            Documentary packet received. Scheduled for final OSS validation meeting on September 15, 2026.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 4: MATRIX -->
+        <div id="content-matrix" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-1">JC No. 3 Rank Threshold Reference Matrix</h3>
+                <p class="text-xs text-slate-500 mb-4">Official point brackets for State Universities and Colleges (SUCs) Faculty Reclassification.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
+                                <th class="p-3 border">Faculty Position / Rank</th>
+                                <th class="p-3 border text-center">Salary Grade (SG)</th>
+                                <th class="p-3 border text-center">Minimum Point Threshold</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-700">
+                            <tr><td class="p-2.5 border font-medium">Instructor I</td><td class="p-2.5 border text-center">12</td><td class="p-2.5 border text-center font-mono">0.00 – 35.00</td></tr>
+                            <tr><td class="p-2.5 border font-medium">Instructor II</td><td class="p-2.5 border text-center">13</td><td class="p-2.5 border text-center font-mono">35.01 – 43.00</td></tr>
+                            <tr><td class="p-2.5 border font-medium">Instructor III</td><td class="p-2.5 border text-center">14</td><td class="p-2.5 border text-center font-mono">43.01 – 51.00</td></tr>
+                            <tr class="bg-sky-50/50"><td class="p-2.5 border font-medium">Assistant Professor I</td><td class="p-2.5 border text-center">15</td><td class="p-2.5 border text-center font-mono">51.01 – 58.00</td></tr>
+                            <tr class="bg-sky-50/50"><td class="p-2.5 border font-medium">Assistant Professor II</td><td class="p-2.5 border text-center">16</td><td class="p-2.5 border text-center font-mono">58.01 – 65.00</td></tr>
+                            <tr class="bg-sky-50/50"><td class="p-2.5 border font-medium">Assistant Professor III</td><td class="p-2.5 border text-center">17</td><td class="p-2.5 border text-center font-mono">65.01 – 71.00</td></tr>
+                            <tr><td class="p-2.5 border font-medium">Associate Professor I</td><td class="p-2.5 border text-center">19</td><td class="p-2.5 border text-center font-mono">71.01 – 76.00</td></tr>
+                            <tr><td class="p-2.5 border font-medium">Associate Professor II</td><td class="p-2.5 border text-center">20</td><td class="p-2.5 border text-center font-mono">76.01 – 81.00</td></tr>
+                            <tr class="bg-amber-100/50 font-bold"><td class="p-2.5 border">Associate Professor III (Current Target)</td><td class="p-2.5 border text-center">21</td><td class="p-2.5 border text-center font-mono">81.01 – 85.00</td></tr>
+                            <tr><td class="p-2.5 border font-medium">Associate Professor IV</td><td class="p-2.5 border text-center">22</td><td class="p-2.5 border text-center font-mono">85.01 – 88.00</td></tr>
+                            <tr class="bg-emerald-50"><td class="p-2.5 border font-bold text-emerald-900">Professor I</td><td class="p-2.5 border text-center font-bold">24</td><td class="p-2.5 border text-center font-mono font-bold">88.01 – 92.00</td></tr>
+                            <tr class="bg-emerald-50"><td class="p-2.5 border font-bold text-emerald-900">Professor II</td><td class="p-2.5 border text-center font-bold">25</td><td class="p-2.5 border text-center font-mono font-bold">92.01 – 96.00</td></tr>
+                            <tr class="bg-emerald-50"><td class="p-2.5 border font-bold text-emerald-900">Professor III</td><td class="p-2.5 border text-center font-bold">26</td><td class="p-2.5 border text-center font-mono font-bold">96.01 – 100.00</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // JavaScript Logic for Dynamic Computation
+        function updateScores() {
+            const k1 = parseFloat(document.getElementById('kra1-input').value);
+            const k2 = parseFloat(document.getElementById('kra2-input').value);
+            const k3 = parseFloat(document.getElementById('kra3-input').value);
+            const k4 = parseFloat(document.getElementById('kra4-input').value);
+
+            // Update individual labels
+            document.getElementById('kra1-val').innerText = k1.toFixed(1);
+            document.getElementById('kra2-val').innerText = k2.toFixed(1);
+            document.getElementById('kra3-val').innerText = k3.toFixed(1);
+            document.getElementById('kra4-val').innerText = k4.toFixed(1);
+
+            // Update progress bars
+            document.getElementById('bar-k1').style.width = (k1 / 40 * 100) + '%';
+            document.getElementById('bar-k2').style.width = (k2 / 30 * 100) + '%';
+            document.getElementById('bar-k3').style.width = (k3 / 20 * 100) + '%';
+            document.getElementById('bar-k4').style.width = (k4 / 10 * 100) + '%';
+
+            document.getElementById('breakdown-k1').innerText = k1.toFixed(1) + ' / 40';
+            document.getElementById('breakdown-k2').innerText = k2.toFixed(1) + ' / 30';
+            document.getElementById('breakdown-k3').innerText = k3.toFixed(1) + ' / 20';
+            document.getElementById('breakdown-k4').innerText = k4.toFixed(1) + ' / 10';
+
+            // Calculate total
+            const total = k1 + k2 + k3 + k4;
+            document.getElementById('total-points-display').innerText = total.toFixed(2);
+            document.getElementById('calc-total-display').innerText = total.toFixed(2) + ' pts';
+
+            // Determine Rank and SG based on total
+            let rank = 'Instructor I';
+            let sg = 'Salary Grade 12';
+
+            if (total >= 96.01) { rank = 'Professor III'; sg = 'Salary Grade 26'; }
+            else if (total >= 92.01) { rank = 'Professor II'; sg = 'Salary Grade 25'; }
+            else if (total >= 88.01) { rank = 'Professor I'; sg = 'Salary Grade 24'; }
+            else if (total >= 85.01) { rank = 'Associate Professor IV'; sg = 'Salary Grade 22'; }
+            else if (total >= 81.01) { rank = 'Associate Professor III'; sg = 'Salary Grade 21'; }
+            else if (total >= 76.01) { rank = 'Associate Professor II'; sg = 'Salary Grade 20'; }
+            else if (total >= 71.01) { rank = 'Associate Professor I'; sg = 'Salary Grade 19'; }
+            else if (total >= 65.01) { rank = 'Assistant Professor III'; sg = 'Salary Grade 17'; }
+            else if (total >= 58.01) { rank = 'Assistant Professor II'; sg = 'Salary Grade 16'; }
+            else if (total >= 51.01) { rank = 'Assistant Professor I'; sg = 'Salary Grade 15'; }
+            else if (total >= 43.01) { rank = 'Instructor III'; sg = 'Salary Grade 14'; }
+            else if (total >= 35.01) { rank = 'Instructor II'; sg = 'Salary Grade 13'; }
+
+            document.getElementById('projected-rank').innerText = rank;
+            document.getElementById('projected-sg').innerText = sg;
+        }
+
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Remove active style from all tabs
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            // Show target content and active tab
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function addEntry() {
+            const table = document.getElementById('iss-table-body');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td class="p-3 font-medium text-slate-700">KRA 1.2 - Curriculum</td>
+                <td class="p-3 font-semibold text-slate-800">New Instructional Module: Web Engineering</td>
+                <td class="p-3 text-slate-500">AY 2025–2026</td>
+                <td class="p-3 text-center font-bold text-slate-900">2.00</td>
+                <td class="p-3"><span class="text-sky-600 underline cursor-pointer">Web_Eng_Module.pdf</span></td>
+                <td class="p-3 text-center"><span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-full">DRAFT</span></td>
+            `;
+            table.appendChild(newRow);
+        }
+    </script>
+</body>
+</html>
